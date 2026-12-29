@@ -2165,17 +2165,17 @@ function update(dt) {
   syncMobileControlsVisibility();
 }
 
-// --- Upgraded Žirmūnai Tactical Minimap (Roads, Buildings, 121 House Arrow, Red Enemies, Blue Squadmates!) ---
+// --- Compact Top-Right Žirmūnai Tactical Minimap (Roads, Buildings, 121 Arrow, Red Enemies, Blue Squadmates!) ---
 let minimapExpanded = false;
 if (isMobile) {
-  minimapCanvas.width = 116;
-  minimapCanvas.height = 116;
+  minimapCanvas.width = 88;
+  minimapCanvas.height = 88;
 }
 
 function toggleMinimapSize() {
   minimapExpanded = !minimapExpanded;
   minimapBox.classList.toggle('expanded', minimapExpanded);
-  const sz = minimapExpanded ? (isMobile ? 220 : 310) : (isMobile ? 116 : 196);
+  const sz = minimapExpanded ? (isMobile ? 172 : 240) : (isMobile ? 88 : 132);
   minimapCanvas.width = sz;
   minimapCanvas.height = sz;
   btnMinimapSize.textContent = minimapExpanded ? '−' : '+';
@@ -2185,8 +2185,8 @@ function drawRadar() {
   if (!state || !world) return;
   const W = minimapCanvas.width, H = minimapCanvas.height;
   const cx = W / 2, cy = H / 2;
-  // Wide tactical view (~200m normal, ~380m expanded) so streets, squad & hordes are super clear!
-  const scale = minimapExpanded ? 0.44 : 0.56;
+  // Compact tactical zoom scaled cleanly to smaller minimap canvas
+  const scale = minimapExpanded ? (isMobile ? 0.34 : 0.42) : (isMobile ? 0.30 : 0.38);
   const p = state.player;
   const cosY = Math.cos(-camYaw);
   const sinY = Math.sin(-camYaw);
@@ -2312,7 +2312,7 @@ function drawRadar() {
   // 7. SMALL GLOWING ARROW ALWAYS POINTING TOWARD ŽIRMŪNŲ G. 121!
   const [hx, hy] = toMini(home.x, home.z);
   const dist121 = Math.round(Math.hypot(home.x - p.x, home.z - p.z));
-  minimap121Dist.textContent = dist121 <= 26 ? '🏠 PRIE ŽIRMŪNŲ 121!' : `➤ Žirmūnų 121: ${dist121} m`;
+  minimap121Dist.textContent = dist121 <= 26 ? '🏠 PRIE ŽRM 121!' : `➤ ŽRM 121: ${dist121} m`;
   minimap121Dist.classList.toggle('arrived', dist121 <= 26);
 
   const arrowAng = Math.atan2(hy - cy, hx - cx);

@@ -525,26 +525,22 @@ export function createTreeMaterialSets() {
   return { barkMat, birchBarkMat, leafMat, pineMat };
 }
 
-// Iconic Vilnius Blue-and-White Enamel Street Address Plaque texture
-export function createVilniusAddressPlaqueTexture(streetName, houseNumber) {
-  const { c, ctx } = makeCanvas(256, 160);
+// Compact Vilnius Blue-and-White Enamel Street Address Plaque ("ŽRM 121" mounted flat on walls!)
+export function createVilniusAddressPlaqueTexture(streetShort, houseNumber, isHome121 = false) {
+  const { c, ctx } = makeCanvas(256, 112);
   ctx.fillStyle = '#153a7a';
-  ctx.beginPath(); ctx.roundRect(4, 4, 248, 152, 14); ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.roundRect(12, 12, 232, 136, 9); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(4, 4, 248, 104, 14); ctx.fill();
+  ctx.strokeStyle = isHome121 ? '#facc15' : '#ffffff';
+  ctx.lineWidth = isHome121 ? 8 : 6;
+  ctx.beginPath(); ctx.roundRect(10, 10, 236, 92, 10); ctx.stroke();
 
-  ctx.fillStyle = '#dbeafe';
-  ctx.font = 'bold 24px "Segoe UI", sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText((streetName || 'ŽIRMŪNŲ G.').toUpperCase(), 128, 44);
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(30, 66); ctx.lineTo(226, 66); ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  const numStr = String(houseNumber || '?');
-  ctx.font = `900 ${numStr.length > 4 ? 54 : 68}px "Segoe UI", sans-serif`;
-  ctx.fillText(numStr, 128, 110);
+  const label = `${(streetShort || 'ŽRM').toUpperCase()} ${String(houseNumber || '?')}`;
+  ctx.fillStyle = isHome121 ? '#fef08a' : '#ffffff';
+  const fontSize = label.length > 8 ? 44 : label.length > 6 ? 50 : 56;
+  ctx.font = `900 ${fontSize}px "Segoe UI", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 128, 58);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

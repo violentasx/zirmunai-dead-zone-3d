@@ -54,11 +54,23 @@ function makeTextSprite(text, bgColor = 'rgba(15, 23, 42, 0.86)', borderColor = 
   return sp;
 }
 
+function abbreviateStreet(streetRaw) {
+  const s = (streetRaw || '').toLowerCase();
+  if (s.includes('žirmūn') || s.includes('zirmun')) return 'ŽRM';
+  if (s.includes('verki')) return 'VRK';
+  if (s.includes('kareiv')) return 'KRV';
+  if (s.includes('apkas')) return 'APK';
+  if (s.includes('tuskul')) return 'TSK';
+  if (s.includes('minties')) return 'MNT';
+  if (s.includes('lukšio') || s.includes('luksio')) return 'LKS';
+  return 'ŽRM';
+}
+
 function parseStreetAndNumber(rawName, fallbackIdx) {
-  if (!rawName) return { street: 'ŽIRMŪNŲ G.', number: `G${fallbackIdx}` };
+  if (!rawName) return { street: 'ŽRM', number: `${fallbackIdx}` };
   const m = rawName.match(/^(.+?)\s+(\d+[A-Za-z]?)$/);
-  if (m) return { street: m[1], number: m[2] };
-  return { street: 'ŽIRMŪNŲ G.', number: rawName.slice(0, 7) };
+  if (m) return { street: abbreviateStreet(m[1]), number: m[2] };
+  return { street: 'ŽRM', number: rawName.slice(0, 5) };
 }
 
 function buildRoadRibbonGeometry(pts, width, yOffset) {
@@ -432,19 +444,50 @@ export async function buildZirmunaiWorld(scene) {
       worldGroup.add(canopy);
     }
 
-    // VILNIUS BLUE ENAMEL HOUSE NUMBER PLAQUE ON EVERY SINGLE BUILDING (114/114)!
+    // COMPACT VILNIUS WALL-MOUNTED HOUSE NUMBER PLAQUE ("ŽRM 121") FLUSH AGAINST THE BUILDING WALL!
     if (!nm) unlabeledCount++;
     const parsed = parseStreetAndNumber(nm, unlabeledCount);
-    const plaqueTex = createVilniusAddressPlaqueTexture(parsed.street, parsed.number);
-    const plaqueMat = new THREE.SpriteMaterial({ map: plaqueTex, transparent: true, depthTest: true });
-    const plaque = new THREE.Sprite(plaqueMat);
-    const buildingSpan = Math.max(maxX - minX, maxZ - minZ);
-    const basePlaqueScale = clampNum(buildingSpan * 0.22, 3.6, 7.2);
-    plaque.scale.set(basePlaqueScale, basePlaqueScale * 0.625, 1);
-    plaque.position.set(b.cx, height + 2.2, b.cz);
-    plaque.userData = { baseScale: basePlaqueScale };
-    worldGroup.add(plaque);
-    housePlaques.push(plaque);
+    const is121 = nm === 'Žirmūnų g. 121';
+    const plaqueTex = createVilniusAddressPlaqueTexture(parsed.street, parsed.number, is121);
+    const plaqueMat = new THREE.MeshBasicMaterial({ map: plaqueTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+
+    // Pick the best camera-visible (south/front-facing) outer wall edge of this building polygon
+    let bestEdge = null;
+    let bestScore = -Infinity;
+    for (let ei = 0; ei < b.pts.length; ei++) {
+      const [ax, az] = b.pts[ei];
+      const [bx, bz] = b.pts[(ei + 1) % b.pts.length];
+      const ex = bx - ax, ez = bz - az;
+      const len = Math.hypot(ex, ez);
+      if (len < 2.2) continue;
+      const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
+      let nx = -ez / len, nz = ex / len;
+      // Ensure (nx, nz) points OUTWARD from building polygon
+      if (pointInPoly(mx + nx * 0.35, mz + nz * 0.35, b.pts)) {
+        nx = -nx; nz = -nz;
+      }
+      // Prefer south-facing (+Z) and reasonably long wall faces visible from the isometric camera
+      const score = nz * 18 + Math.min(len, 22) * 0.45;
+      if (score > bestScore) {
+        bestScore = score;
+        bestEdge = { mx, mz, nx, nz, len };
+      }
+    }
+
+    if (bestEdge) {
+      const pw = clampNum(Math.min(bestEdge.len * 0.48, is121 ? 3.1 : 2.35), 1.65, is121 ? 3.1 : 2.35);
+      const ph = pw * (112 / 256);
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), plaqueMat);
+      const wallY = clampNum(height * 0.55, Math.min(2.6, height * 0.65), Math.max(2.6, height - 1.15));
+      plaque.position.set(
+        bestEdge.mx + bestEdge.nx * 0.14,
+        wallY,
+        bestEdge.mz + bestEdge.nz * 0.14
+      );
+      plaque.rotation.y = Math.atan2(bestEdge.nx, bestEdge.nz);
+      worldGroup.add(plaque);
+      housePlaques.push(plaque);
+    }
 
     const collider = {
       id: b.id, name: nm || `${parsed.street} ${parsed.number}`, pts: b.pts, cx: b.cx, cz: b.cz, height,
@@ -456,13 +499,9 @@ export async function buildZirmunaiWorld(scene) {
 
   function clampNum(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
-  // Scale house plaques smoothly when player zooms far out so every house number stays readable!
-  function updatePlaqueScales(camDistance) {
-    const zoomFactor = clampNum(camDistance / 42, 0.85, 2.55);
-    for (const pl of housePlaques) {
-      const s = pl.userData.baseScale * zoomFactor;
-      pl.scale.set(s, s * 0.625, 1);
-    }
+  // Keep wall-mounted plaques compact and realistic at all zoom distances!
+  function updatePlaqueScales() {
+    // Wall-mounted plaques stay naturally proportioned to their building facade
   }
 
   function setNightGlowFactor(darkness) {
@@ -738,9 +777,9 @@ export async function buildZirmunaiWorld(scene) {
   beaconBeam.position.set(homeTarget.x, homeTarget.height + 27, homeTarget.z);
   worldGroup.add(beaconBeam);
 
-  const homeLabel = makeTextSprite('🏠 ŽIRMŪNŲ G. 121', 'rgba(21, 58, 122, 0.94)', '#facc15', '#ffffff');
-  homeLabel.position.set(homeTarget.x, homeTarget.height + 7.5, homeTarget.z);
-  homeLabel.scale.set(12.5, 2.35, 1);
+  const homeLabel = makeTextSprite('🏠 ŽRM 121', 'rgba(21, 58, 122, 0.94)', '#facc15', '#ffffff');
+  homeLabel.position.set(homeTarget.x, homeTarget.height + 5.0, homeTarget.z);
+  homeLabel.scale.set(7.6, 1.5, 1);
   worldGroup.add(homeLabel);
 
   function findSafeOpenPoint(nearX, nearZ, minPad = 2.8) {
