@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "1.0",
+  "gameReference": "Alien Shooter 2 (Sigma Team)",
+  "colorTiers": {
+    "green": {
+      "tier": 1,
+      "label": "Swarm (Green)",
+      "tint": "#4caf50",
+      "accent": "#81c784",
+      "hpMult": 1.0,
+      "speedMult": 1.0,
+      "damageMult": 1.0,
+      "armor": 0.0,
+      "xpMult": 1.0,
+      "cashMult": 1.0,
+      "regenPerSec": 0
+    },
+    "yellow": {
+      "tier": 2,
+      "label": "Aggressive (Yellow)",
+      "tint": "#fbc02d",
+      "accent": "#fff176",
+      "hpMult": 1.8,
+      "speedMult": 1.15,
+      "damageMult": 1.5,
+      "armor": 0.1,
+      "xpMult": 1.6,
+      "cashMult": 1.5,
+      "regenPerSec": 0
+    },
+    "red": {
+      "tier": 3,
+      "label": "Elite (Red)",
+      "tint": "#e53935",
+      "accent": "#ff8a80",
+      "hpMult": 3.4,
+      "speedMult": 1.3,
+      "damageMult": 2.4,
+      "armor": 0.25,
+      "xpMult": 2.8,
+      "cashMult": 2.5,
+      "regenPerSec": 0
+    },
+    "blue": {
+      "tier": 4,
+      "label": "Champion (Blue)",
+      "tint": "#2979ff",
+      "accent": "#82b1ff",
+      "hpMult": 6.5,
+      "speedMult": 1.25,
+      "damageMult": 3.5,
+      "armor": 0.4,
+      "xpMult": 5.5,
+      "cashMult": 5.0,
+      "regenPerSec": 4.5
+    }
+  },
+  "monsters": [
+    {
+      "id": "mutant_frog",
+      "name": "Mutant Frog (Spawn)",
+      "zombieEquivalent": "Infected Runner",
+      "role": "melee_swarmer",
+      "baseHp": 32,
+      "baseSpeed": 132,
+      "baseDamage": 9,
+      "attackRange": 26,
+      "attackCooldownSec": 0.75,
+      "radius": 13,
+      "baseXp": 12,
+      "baseCash": 8,
+      "bloodColor": "#2ecc40",
+      "gorePieces": 4,
+      "aiBehavior": {
+        "movement": "direct_swarm_with_separation",
+        "packSize": [6, 18],
+        "aggroRange": 540,
+        "flankBias": 0.15
+      }
+    },
+    {
+      "id": "biped_raptor",
+      "name": "Multi-Armed Biped (Raptor)",
+      "zombieEquivalent": "Feral Brute",
+      "role": "melee_bruiser",
+      "baseHp": 85,
+      "baseSpeed": 115,
+      "baseDamage": 18,
+      "attackRange": 34,
+      "attackCooldownSec": 0.85,
+      "radius": 18,
+      "baseXp": 28,
+      "baseCash": 18,
+      "bloodColor": "#27ae60",
+      "gorePieces": 6,
+      "aiBehavior": {
+        "movement": "aggressive_lunge_and_flank",
+        "packSize": [3, 8],
+        "aggroRange": 620,
+        "flankBias": 0.35
+      }
+    },
+    {
+      "id": "armed_biped",
+      "name": "Armed Cyborg Biped",
+      "zombieEquivalent": "Infected Soldier",
+      "role": "ranged_shooter",
+      "baseHp": 120,
+      "baseSpeed": 95,
+      "baseDamage": 20,
+      "attackRange": 340,
+      "attackCooldownSec": 1.45,
+      "radius": 19,
+      "baseXp": 45,
+      "baseCash": 32,
+      "bloodColor": "#1e8449",
+      "gorePieces": 7,
+      "rangedAttack": {
+        "greenYellowProjectile": "plasma_bolt",
+        "redBlueProjectile": "mini_rocket",
+        "projectileSpeed": 430,
+        "burstCount": 1
+      },
+      "aiBehavior": {
+        "movement": "advance_to_range_then_strafe",
+        "preferredRange": 260,
+        "packSize": [2, 5],
+        "aggroRange": 680
+      }
+    },
+    {
+      "id": "giant_spider",
+      "name": "Giant Acid Spider",
+      "zombieEquivalent": "Toxic Spitter",
+      "role": "fast_skirmisher_spitter",
+      "baseHp": 95,
+      "baseSpeed": 158,
+      "baseDamage": 15,
+      "attackRange": 260,
+      "attackCooldownSec": 1.2,
+      "radius": 20,
+      "baseXp": 42,
+      "baseCash": 28,
+      "bloodColor": "#76ff03",
+      "gorePieces": 7,
+      "rangedAttack": {
+        "greenVariant": "melee_only",
+        "yellowRedBlueProjectile": "acid_stream_globs",
+        "projectileSpeed": 480,
+        "burstCount": 3
+      },
+      "aiBehavior": {
+        "movement": "fast_zigzag_flanker",
+        "packSize": [3, 7],
+        "aggroRange": 660,
+        "flankBias": 0.6
+      }
+    },
+    {
+      "id": "alien_rhino",
+      "name": "Armored Alien Rhino",
+      "zombieEquivalent": "Armored Juggernaut Tank",
+      "role": "heavy_tank",
+      "baseHp": 420,
+      "baseSpeed": 72,
+      "baseDamage": 42,
+      "attackRange": 320,
+      "attackCooldownSec": 1.9,
+      "radius": 30,
+      "baseXp": 135,
+      "baseCash": 95,
+      "baseArmorBonus": 0.35,
+      "bloodColor": "#196f3d",
+      "gorePieces": 12,
+      "rangedAttack": {
+        "greenProjectile": "heavy_plasma",
+        "yellowProjectile": "laser_burst",
+        "redBlueProjectile": "twin_rockets",
+        "projectileSpeed": 470
+      },
+      "aiBehavior": {
+        "movement": "relentless_push_armor_break_at_50pct",
+        "packSize": [1, 2],
+        "aggroRange": 720
+      }
+    }
+  ],
+  "bosses": [
+    {
+      "id": "alien_portal",
+      "name": "Alien Spawner Portal",
+      "hp": 1200,
+      "mechanics": "Stationary bio-portal that periodically spawns waves of Frogs and Spiders until destroyed."
+    },
+    {
+      "id": "corrupted_doctor",
+      "name": "The Corrupted Scientist",
+      "hp": 2200,
+      "mechanics": "Invulnerable shield until surrounding power generators are destroyed; fires energy waves."
+    },
+    {
+      "id": "alien_queen",
+      "name": "Alien Queen (Broodmother)",
+      "hp": 4500,
+      "mechanics": "High stamina boss creating hazardous acid pools and continuously spawning swarmers."
+    },
+    {
+      "id": "giant_scolopendra",
+      "name": "Giant Scolopendra",
+      "hp": 6200,
+      "mechanics": "Multi-segmented fast centipede burrowing/slithering across the arena with massive contact damage."
+    },
+    {
+      "id": "basilisk_final",
+      "name": "Basilisk (Apex Boss)",
+      "hp": 12000,
+      "mechanics": "Multi-phase final boss with rocket barrages, laser sweeps, and continuous portal reinforcements."
+    }
+  ]
+}

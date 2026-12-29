@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "1.0",
+  "gameReference": "Alien Shooter 2 (Sigma Team)",
+  "coreStats": [
+    { "id": "health", "name": "Health", "effectPerPoint": "+10 Max HP" },
+    { "id": "strength", "name": "Strength", "effectPerPoint": "Unlocks heavy weapons/armor, +2 Max HP, -2% recoil" },
+    { "id": "speed", "name": "Speed", "effectPerPoint": "+4 px/s movement speed" },
+    { "id": "accuracy", "name": "Accuracy", "effectPerPoint": "-4% weapon spread, +1.5% crit chance" },
+    { "id": "intelligence", "name": "Intelligence", "effectPerPoint": "Unlocks higher-tier implants, +2% drone DPS" }
+  ],
+  "startingPerks": [
+    {
+      "id": "vampire",
+      "name": "Vampire",
+      "description": "Restores +2 HP on every enemy kill. Ideal for aggressive horde kiting."
+    },
+    {
+      "id": "self_treatment",
+      "name": "Self-Treatment",
+      "description": "Passively regenerates +3.5 HP per second during combat."
+    },
+    {
+      "id": "economist",
+      "name": "Economist",
+      "description": "+35% cash dropped from enemies and crates."
+    },
+    {
+      "id": "analyst",
+      "name": "Analyst",
+      "description": "+30% XP gained from all kills for faster leveling."
+    },
+    {
+      "id": "night_vision",
+      "name": "Night Vision",
+      "description": "Built-in night vision mode eliminates darkness penalties without draining battery."
+    },
+    {
+      "id": "observer",
+      "name": "Observer",
+      "description": "Highlights hidden rooms, cracked walls, and high-value loot boxes on radar."
+    }
+  ],
+  "armors": [
+    {
+      "id": "green_armor",
+      "name": "Green Tactical Vest",
+      "durability": 100,
+      "damageAbsorption": 0.5,
+      "speedPenalty": 0.0,
+      "strengthReq": 0,
+      "price": 300,
+      "color": "#4caf50"
+    },
+    {
+      "id": "yellow_steel_armor",
+      "name": "Yellow Alloy Plate",
+      "durability": 200,
+      "damageAbsorption": 0.7,
+      "speedPenalty": 0.05,
+      "strengthReq": 25,
+      "price": 1100,
+      "color": "#fbc02d"
+    },
+    {
+      "id": "red_titanium_armor",
+      "name": "Red Bio-Titanium Suit",
+      "durability": 350,
+      "damageAbsorption": 0.9,
+      "speedPenalty": 0.1,
+      "strengthReq": 50,
+      "price": 3200,
+      "color": "#e53935"
+    }
+  ],
+  "implants": [
+    {
+      "id": "imp_speed",
+      "name": "Adrenaline Speed Implant",
+      "intelligenceReq": 15,
+      "price": 900,
+      "effect": { "speedBonusPct": 22 }
+    },
+    {
+      "id": "imp_accuracy",
+      "name": "Neural Targeting Implant",
+      "intelligenceReq": 20,
+      "price": 1100,
+      "effect": { "spreadReductionPct": 40, "critBonusPct": 15 }
+    },
+    {
+      "id": "imp_regen",
+      "name": "Nano-Repair Implant",
+      "intelligenceReq": 30,
+      "price": 1800,
+      "effect": { "hpRegenPerSec": 5 }
+    },
+    {
+      "id": "imp_extra_life",
+      "name": "Emergency Phase Implant",
+      "intelligenceReq": 40,
+      "price": 3500,
+      "effect": { "cheatDeathTeleport": true, "restoreHpPct": 60 }
+    }
+  ],
+  "drones": [
+    {
+      "id": "drone_m20",
+      "name": "Combat Drone M-20",
+      "damage": 14,
+      "fireRateRpm": 300,
+      "range": 320,
+      "durability": 250,
+      "price": 1400
+    },
+    {
+      "id": "drone_m50",
+      "name": "Heavy Plasma Drone M-50",
+      "damage": 34,
+      "fireRateRpm": 420,
+      "range": 420,
+      "durability": 450,
+      "price": 3800
+    }
+  ],
+  "utilityItems": [
+    { "id": "medkit_small", "name": "Field Medkit (+50 HP)", "heal": 50, "price": 90 },
+    { "id": "medkit_large", "name": "Trauma Kit (+150 HP)", "heal": 150, "price": 240 },
+    { "id": "flashlight_x2", "name": "Flashlight X2 Wide Beam", "coneDeg": 68, "range": 520, "price": 280 },
+    { "id": "night_glasses_s1", "name": "Night Glasses S1", "ambientBoost": 0.85, "price": 650 }
+  ],
+  "progressionCurve": {
+    "xpFormula": "Math.floor(120 * Math.pow(level, 1.45))",
+    "statPointsPerLevel": 3,
+    "hpPerLevel": 8
+  }
+}

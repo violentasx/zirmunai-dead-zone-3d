@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALIEN SHOOTER 2 — Core Engine Prototype</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top status strip -->
+    <header id="top-bar" aria-label="Būsenos juosta">
+      <div class="top-group">
+        <div class="stat-pill"><span class="lbl">BANGA</span><strong id="hud-wave">1</strong></div>
+        <div class="stat-pill"><span class="lbl">PRIEŠAI</span><strong id="hud-enemies">0</strong></div>
+        <div class="stat-pill"><span class="lbl">NUŽUDYTA</span><strong id="hud-kills">0</strong></div>
+        <div class="stat-pill cash"><span class="lbl">PINIGAI</span><strong id="hud-cash">$350</strong></div>
+      </div>
+
+      <div id="boss-bar-wrap" class="hidden">
+        <span id="boss-name">BOSS</span>
+        <div class="boss-track"><div id="boss-fill"></div></div>
+      </div>
+
+      <div class="top-group controls-mini">
+        <button id="btn-shop" class="tact-btn accent" type="button" title="Atidaryti parduotuvę ir RPG (B)">[B] PARDUOTUVĖ / RPG <span id="stat-points-badge" class="badge hidden">0</span></button>
+        <button id="btn-blood" class="tact-btn" type="button" title="Perjungti kraujo spalvą">KRAUJAS: ŽALIAS</button>
+        <button id="btn-nvg" class="tact-btn" type="button" title="Naktinis matymas / Žibintuvėlis (F)">[F] ŽIBINTUVĖLIS</button>
+        <button id="btn-mute" class="tact-btn" type="button" title="Garsas">GARSAS: ĮJ.</button>
+      </div>
+    </header>
+
+    <!-- Floating notification feed -->
+    <div id="toast-feed" aria-live="polite"></div>
+
+    <!-- Classic Alien Shooter 2 Bottom Metallic Tactical HUD -->
+    <footer id="bottom-hud" aria-label="Taktinis valdymo skydelis">
+      <div class="hud-panel vitals-panel">
+        <div class="bar-row">
+          <span class="bar-label hp-lbl">HP</span>
+          <div class="bar-track"><div id="hp-fill" class="bar-fill hp"></div></div>
+          <span id="hp-text" class="bar-val">100/100</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label arm-lbl">ARM</span>
+          <div class="bar-track"><div id="armor-fill" class="bar-fill armor"></div></div>
+          <span id="armor-text" class="bar-val">0/0</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label xp-lbl">LVL <strong id="lvl-num">1</strong></span>
+          <div class="bar-track"><div id="xp-fill" class="bar-fill xp"></div></div>
+          <span id="xp-text" class="bar-val">0/120</span>
+        </div>
+        <div class="gear-row">
+          <span id="hud-medkits" class="gear-chip">[Q] Vaistinėlės: <strong>2</strong></span>
+          <span id="hud-drone" class="gear-chip">Dronas: <strong>Nėra</strong></span>
+          <span id="hud-perk" class="gear-chip">Perkas: <strong>Vampire</strong></span>
+        </div>
+      </div>
+
+      <div class="hud-panel weapons-panel" id="weapon-slots">
+        <!-- Populated dynamically for Slots 1-5 -->
+      </div>
+
+      <div class="hud-panel ammo-panel">
+        <div class="active-weapon-name" id="active-weapon-name">Nail Gun</div>
+        <div class="ammo-big">
+          <span id="ammo-mag">24</span>
+          <span class="ammo-sep">/</span>
+          <span id="ammo-reserve">∞</span>
+        </div>
+        <div id="reload-hint" class="reload-hint">[R] Užtaisyti • [1-5] Ginklai</div>
+      </div>
+
+      <div class="hud-panel radar-panel">
+        <canvas id="radar-canvas" width="112" height="112"></canvas>
+        <span class="radar-tag">RADAR</span>
+      </div>
+    </footer>
+
+    <!-- Start / Perk Selection Overlay -->
+    <section id="start-screen" class="overlay">
+      <div class="modal-card start-card">
+        <div class="title-kicker">ISOMETRIC HORDE ACTION-RPG PROTOTYPE</div>
+        <h1>ALIEN SHOOTER 2 <span class="accent-txt">CORE ENGINE</span></h1>
+        <p class="subtitle">
+          Nuolatiniai kraujo ir lavonų sluoksniai • Dinaminis žibintuvėlio ir šūvių apšvietimas • 5 ginklų kategorijos • 4 spalvų monstrų skalavimas • RPG, parduotuvė, implantai ir dronai
+        </p>
+
+        <div class="perk-section">
+          <h2>Pasirink startinį perką:</h2>
+          <div id="perk-grid" class="perk-grid"></div>
+        </div>
+
+        <div class="controls-help">
+          <span><strong>WASD</strong> judėti</span>
+          <span><strong>Pelė + LMB</strong> taikytis / šaudyti</span>
+          <span><strong>1–5 / Ratukas</strong> ginklai</span>
+          <span><strong>R</strong> užtaisyti</span>
+          <span><strong>F</strong> žibintuvėlis / NVG</span>
+          <span><strong>Q</strong> vaistinėlė</span>
+          <span><strong>B</strong> parduotuvė &amp; RPG</span>
+        </div>
+
+        <button id="btn-start" class="primary-cta" type="button">PRADĖTI MISIJĄ</button>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="gameover-screen" class="overlay hidden">
+      <div class="modal-card gameover-card">
+        <div class="title-kicker danger-txt">MISIJA NUTRAUKTA</div>
+        <h1>TU ŽUVAI</h1>
+        <div id="gameover-stats" class="gameover-stats"></div>
+        <button id="btn-restart" class="primary-cta" type="button">BANDYTI DAR KARTĄ</button>
+      </div>
+    </section>
+
+    <!-- Native Dialog: Shop & RPG Character Terminal -->
+    <dialog id="shop-dialog" class="tact-dialog">
+      <div class="dialog-header">
+        <div>
+          <h2>TACTICAL TERMINAL — PARDUOTUVĖ IR RPG</h2>
+          <p class="dialog-sub">Pinigai: <strong id="shop-cash" class="cash-txt">$0</strong> • Nepaskirstyti RPG taškai: <strong id="shop-points" class="accent-txt">0</strong></p>
+        </div>
+        <button id="btn-close-shop" class="tact-btn" type="button">[ESC / B] TĘSTI KOVĄ</button>
+      </div>
+
+      <div class="dialog-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="weapons" type="button">Ginklai</button>
+        <button class="tab-btn" data-tab="ammo" type="button">Amunicija &amp; Įranga</button>
+        <button class="tab-btn" data-tab="armor" type="button">Šarvai, Dronai &amp; Implantai</button>
+        <button class="tab-btn" data-tab="stats" type="button">RPG Charakteristikos</button>
+      </div>
+
+      <div id="shop-body" class="shop-body"></div>
+    </dialog>
+  </div>
+
+  <script src="src/game-data.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
